@@ -86,8 +86,8 @@ textarea{padding:10px 12px;font-size:16px;height:90px;resize:vertical}
 .err{color:var(--red);margin-top:8px;min-height:1.45em}
 @media(min-width:560px){.tools{grid-template-columns:repeat(3,auto) 1fr}.tools #forgot{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#bar8 i{animation:none}}
-main{padding:calc(18px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(170px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
-nav{padding-bottom:env(safe-area-inset-bottom,0px)}#bar8{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+main{padding:calc(34px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(170px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+html{background:#1d1434}body{min-height:100vh}nav{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 12px));box-shadow:0 60px 0 #1d1434}#bar8{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg)}
 </style></head><body>
 <main>
@@ -98,7 +98,7 @@ body::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:env(safe-
 <p id="cm" class="note" role="status" style="margin:0" hidden></p>
 <div id="demo" class="card" hidden><span>Örnek veri gösteriliyor</span><button id="demodel">Örnekleri sil ve başla</button></div>
 <div class="page" id="home">
-<section class="card" aria-live="off"><p class="big" id="state"></p><p id="hint"></p></section>
+<section class="card" id="status" aria-live="off" hidden><p class="big" id="state"></p><p id="hint"></p></section>
 <div class="acts">
 <button class="act" id="sleep"><svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#1d2788"/><stop offset="1" stop-color="#4b5be8"/></linearGradient></defs><path fill="url(#n)" d="M0 0h200v220H0z"/><g fill="#fff"><circle cx="38" cy="42" r="2.5"/><circle cx="56" cy="98" r="2"/><circle cx="160" cy="36" r="3"/><circle cx="168" cy="98" r="2"/></g><path fill="#fff1c4" d="M110 34a42 42 0 1 0 33 67 37 37 0 0 1-33-67z"/><path fill="#2f3dbb" d="M0 152c26-22 52-14 66 0 20-24 58-20 72 2 18-14 44-12 62 2v64H0z"/></svg><b>Uyudu</b><span id="ss"></span></button>
 <button class="act" id="wake"><svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="d" x2="0" y2="1"><stop stop-color="#ffdc7d"/><stop offset="1" stop-color="#eda22a"/></linearGradient></defs><path fill="url(#d)" d="M0 0h200v220H0z"/><g stroke="#c94f00" stroke-width="8" stroke-linecap="round"><path d="M100 18v15M54 36l11 12M146 36l-11 12M34 80l16 4M166 80l-16 4"/></g><circle cx="100" cy="96" r="38" fill="#c94f00"/><path fill="#f7c04c" d="M0 142c50-28 150-28 200 0v78H0z"/></svg><b>Uyandı</b><span id="ws"></span></button>
@@ -347,10 +347,9 @@ function draw(){
     $('state').textContent='Uyanık • '+dur(n-l.end)+suffix(n-l.end)+' uyanık';
     const w=windowFor();let t='Saat '+hm(l.end)+' uyandı. ';
     if(n-l.end>12*H)t+='Uzun süredir kayıt girilmedi.';
-    else if(!w)t+='Uyku penceresi tahmini için doğum tarihini ekleyin ya da birkaç gün kayıt tutun.';
-    else{const a=l.end+w.a,b=l.end+w.b;t+=(n>b?'Tahmini uyku penceresi geçti: ':n>=a?'Şu an uyku penceresinde: ':'Sonraki uyku penceresi: ')+hm(a)+'–'+hm(b)+' ('+w.why+').'}
+    else if(w){const a=l.end+w.a,b=l.end+w.b;t+=(n>b?'Tahmini uyku penceresi geçti: ':n>=a?'Şu an uyku penceresinde: ':'Sonraki uyku penceresi: ')+hm(a)+'–'+hm(b)+' ('+w.why+').'}
     $('hint').textContent=t;
-  }else{$('state').textContent='Hazır';$('hint').textContent='Bebek uyuyunca Uyudu kartına basın.'}
+  }$('status').hidden=!o&&!l;
   $('sleep').setAttribute('aria-disabled',wait||!!o);$('wake').setAttribute('aria-disabled',wait||!o);
   $('ss').textContent=o?'şu an uyuyor':'saati kaydet';$('ws').textContent=o?'saati kaydet':l?'şu an uyanık':'önce uyusun';
   $('undo').disabled=!hist.length;$('m5').disabled=!!shiftOk(-5*M);$('p5').disabled=!!shiftOk(5*M);
