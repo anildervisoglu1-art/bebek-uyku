@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#150e28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bebek Uyku">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Bebek uyku takibi</title>
+<meta name="claude:search" content="Bebek uyku takip uygulaması (baby sleep tracker, sleep log). Gece mavisi Uyudu ve altın sarısı Uyandı kartları saati kaydeder; Günün toplam uykusu tek büyük sayıyla görünür; 24 saatlik çubuk, gece ve gündüz süreleri Ayrıntı altındadır. Saatler, Günler ve Özet sekmeleri vardır; saat düzeltme, paylaşma ve yedek alttaki Diğer sayfasındadır. Kayıtlar bulutta saklanır, eşle birlikte girilebilir; JSON ve CSV ile yedeklenir. Koyu mor gece teması.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#150e28;--card:#221839;--card2:#33254f;--line:#45356a;--ink:#f3edff;--soft:#c5b9de;--sleep:#aab6ff;--zz:#6577ff;--night:#3f4fd6;--sun:#f5b83d;--red:#ffb0bd}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:18px 16px 170px}main,.page{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+nav{position:fixed;z-index:4;inset:auto 0 0;background:#1d1434;border-top:1px solid var(--line)}nav div{max-width:620px;margin:auto;display:grid;grid-template-columns:1fr 1fr;padding:4px 16px}
+nav button{background:none;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.2;min-height:54px;gap:2px}nav button[aria-current]{color:#fff}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav button[aria-current] svg{color:#b6a2ff}
+h1,h2,h3,p{margin:0}
+h1,h2,.big,.act b,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:700;line-height:1.15}
+h1{font-size:25px}h2{font-size:21px}h3{font-size:15px;color:var(--soft);padding:12px 0 6px}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px;padding:0 14px;background:var(--card2)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+small,.sm{font-size:14px;color:var(--soft)}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+#name{border-radius:99px;border:1px solid var(--line);display:flex;align-items:center;gap:8px}
+#name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44vw}
+#store::before{content:"";display:inline-block;width:9px;height:9px;border-radius:9px;background:#7fd6a4;margin-inline-end:7px}
+#store.bad{color:var(--red)}#store.bad::before{background:#ff6b81}
+.card{background:var(--card);border-radius:20px;padding:16px}
+.big{font-size:clamp(25px,7vw,34px)}
+#hint{margin-top:6px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.act{position:relative;height:clamp(176px,27vh,230px);border-radius:26px;overflow:hidden;padding:0 8px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:transform .12s}
+.act:active{transform:scale(.97)}
+.act svg{position:absolute;inset:0;width:100%;height:100%}
+.act b,.act span{position:relative}.act b{font-size:30px}.act span{font-size:15px}
+#sleep{background:var(--night);color:#fff}#wake{background:var(--sun);color:#2e1900}
+#sleep[aria-disabled=true],#wake[aria-disabled=true]{background:var(--card);color:var(--soft)}.act[aria-disabled=true] svg{opacity:.24}
+#bar8{position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:74px;width:min(588px,calc(100% - 32px));box-shadow:0 8px 28px #000a;overflow:hidden;background:#f3edff;color:#1d1335;border-radius:16px;padding:6px 6px 9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+#bar8{flex-wrap:wrap}#bar8>span{flex:1}#bar8 #undo8{background:#4a3390;color:#fff}
+#ago{flex-basis:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-inline-start:-8px}#ago button{padding:0 2px;background:#d9cdf5;color:#1d1335;line-height:1.1;font-size:15px}#ago button[aria-pressed=true]{background:#1d1335;color:#fff}
+#bar8 i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#7a5be0;transform-origin:left;animation:run 8s linear forwards}
+@keyframes run{to{transform:scaleX(0)}}
+.tools{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tools #forgot{grid-column:1/-1}
+#last{grid-column:1/-1;text-align:center}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:16px;padding:4px}
+.tabs button{background:none;color:var(--soft);padding:0}
+.tabs button[aria-selected=true]{background:#5a43a6;color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}#dtot{font-size:clamp(32px,9vw,40px)}#daycard{padding-bottom:4px}
+summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--soft);font-weight:700;text-decoration:underline;text-underline-offset:4px}#dbox{padding-bottom:12px}
+.nav button{width:44px;padding:0;font-size:22px}
+.bar{position:relative;height:22px;border-radius:9px;overflow:hidden;background:#3a2c58}
+.bar i{position:absolute;top:0;bottom:0;background:var(--sun)}.bar i.z{background:var(--zz)}
+.hrs{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:2px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px 12px;margin-top:10px}
+.st small{display:block;font-weight:700}.st .num{font-size:21px;white-space:nowrap}
+.s{color:var(--sleep)}.w{color:var(--sun)}
+.note{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--card2);font-size:15px}
+.row{width:100%;height:auto;background:var(--card);border-radius:16px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.row:hover{background:#2b1f49}.row .num{font-size:21px}.row small{display:block}
+.row>span:last-child{text-align:end;flex:none}
+.pill{display:inline-block;font-size:13px;border-radius:99px;padding:3px 10px;background:#4354e0;color:#fff}
+.gap{padding:5px 14px;font-size:14px;color:var(--sun)}
+.wk{display:grid;grid-template-columns:52px minmax(0,1fr) 88px;gap:7px 10px;align-items:center;margin-top:12px;font-size:14px}
+.wk .tr{display:flex;height:18px;gap:2px}.wk .tr i{border-radius:4px;background:var(--zz)}.wk .tr i.g{background:#a9b9ff}
+.wk b{text-align:end;white-space:nowrap}
+.key{display:flex;gap:16px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btns button{flex:1 1 auto}
+.pri{background:#f3edff;color:#1d1335}.del{background:#7b2540}
+#demo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#46306e}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px;width:min(440px,calc(100% - 24px))}
+dialog::backdrop{background:#080413cc}
+label{display:block;font-weight:700;margin-top:14px}
+input,textarea{display:block;width:100%;margin-top:4px;min-height:48px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #7a68a6;border-radius:12px;padding:0 12px}
+textarea{padding:10px 12px;font-size:16px;height:90px;resize:vertical}
+.err{color:var(--red);margin-top:8px;min-height:1.45em}
+@media(min-width:560px){.tools{grid-template-columns:repeat(3,auto) 1fr}.tools #forgot{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#bar8 i{animation:none}}
+main{padding:calc(18px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(170px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+nav{padding-bottom:env(safe-area-inset-bottom,0px)}#bar8{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg)}
+</style></head><body>
+<main>
+<header>
+<div class="top"><h1>Bebek Uyku Takibi</h1></div>
+<div class="meta" style="margin-top:8px"><button id="name" aria-label="Bebek adını düzenle"><span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button><span class="sm" id="store"></span></div>
+</header>
+<p id="cm" class="note" role="status" style="margin:0" hidden></p>
+<div id="demo" class="card" hidden><span>Örnek veri gösteriliyor</span><button id="demodel">Örnekleri sil ve başla</button></div>
+<div class="page" id="home">
+<section class="card" aria-live="off"><p class="big" id="state"></p><p id="hint"></p></section>
+<div class="acts">
+<button class="act" id="sleep"><svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#1d2788"/><stop offset="1" stop-color="#4b5be8"/></linearGradient></defs><path fill="url(#n)" d="M0 0h200v220H0z"/><g fill="#fff"><circle cx="38" cy="42" r="2.5"/><circle cx="56" cy="98" r="2"/><circle cx="160" cy="36" r="3"/><circle cx="168" cy="98" r="2"/></g><path fill="#fff1c4" d="M110 34a42 42 0 1 0 33 67 37 37 0 0 1-33-67z"/><path fill="#2f3dbb" d="M0 152c26-22 52-14 66 0 20-24 58-20 72 2 18-14 44-12 62 2v64H0z"/></svg><b>Uyudu</b><span id="ss"></span></button>
+<button class="act" id="wake"><svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="d" x2="0" y2="1"><stop stop-color="#ffdc7d"/><stop offset="1" stop-color="#eda22a"/></linearGradient></defs><path fill="url(#d)" d="M0 0h200v220H0z"/><g stroke="#c94f00" stroke-width="8" stroke-linecap="round"><path d="M100 18v15M54 36l11 12M146 36l-11 12M34 80l16 4M166 80l-16 4"/></g><circle cx="100" cy="96" r="38" fill="#c94f00"/><path fill="#f7c04c" d="M0 142c50-28 150-28 200 0v78H0z"/></svg><b>Uyandı</b><span id="ws"></span></button>
+</div>
+<section class="card" id="daycard" hidden>
+<div class="nav"><button id="dp" aria-label="Önceki gün">‹</button><div><p id="dn"></p><p class="big s" id="dtot"></p></div><button id="dx" aria-label="Sonraki gün">›</button></div>
+<details id="det"><summary>Ayrıntı</summary><div id="dbox"></div></details></section>
+<div class="tabs" role="tablist"><button role="tab" data-t="saatler" id="tab-saatler" aria-controls="view">Saatler</button><button role="tab" data-t="gunler" id="tab-gunler" aria-controls="view">Günler</button><button role="tab" data-t="ozet" id="tab-ozet" aria-controls="view">Özet</button></div>
+<section id="view" role="tabpanel"></section>
+
+</div>
+<div class="page" id="other" hidden>
+<section class="card"><h2>Saat düzelt</h2><div class="tools"><button id="undo">Geri Al</button><button id="m5">−5 dk</button><button id="p5">+5 dk</button><button id="forgot">Basmayı Unuttum, Saat Gir</button><small id="last"></small></div></section>
+<section class="card"><h2>Eşle paylaş</h2><div class="btns"><button id="share">Paylaşım seçenekleri</button></div></section>
+<section class="card"><h2>Veri ve yedek</h2><p class="sm" id="bk" style="margin-top:4px"></p>
+<div class="btns"><button id="xj">JSON Dışa Aktar</button><button id="xc">CSV Dışa Aktar</button><button id="im">İçe Aktar</button><button id="e2">Örnek Veri Yükle</button></div></section>
+</div>
+</main>
+<div id="bar8" hidden><span role="status"></span><button id="undo8">Geri Al</button><div id="ago" role="group" aria-label="Kaç dakika önce oldu"></div><i></i></div>
+<nav aria-label="Sayfalar"><div><button id="gohome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>Takip</button><button id="goother"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Diğer</button></div></nav>
+
+<dialog id="dedit" aria-labelledby="dt"><form novalidate><h2 id="dt"></h2>
+<label for="fs">Uyudu</label><input id="fs" type="datetime-local"><label for="fe">Uyandı</label><input id="fe" type="datetime-local">
+<small>Hâlâ uyuyorsa Uyandı alanını boş bırakın.</small><p class="err" id="eerr" role="alert"></p>
+<div class="btns"><button class="pri">Kaydet</button><button type="button" data-x>Vazgeç</button><button type="button" class="del" id="del">Sil</button></div></form></dialog>
+
+<dialog id="dname" aria-labelledby="nt"><form novalidate><h2 id="nt">Bebek bilgisi</h2>
+<label for="fn">Adı</label><input id="fn" maxlength="30" autocomplete="off" placeholder="Pamuk"><label for="fb">Doğum tarihi (isteğe bağlı)</label><input id="fb" type="date">
+<small>Yeterli kayıt birikene kadar uyku penceresini yaşa göre tahmin etmek için kullanılır.</small><p class="err" id="nerr" role="alert"></p>
+<div class="btns"><button class="pri">Kaydet</button><button type="button" data-x>Vazgeç</button></div></form></dialog>
+
+<dialog id="dshare" aria-labelledby="st"><h2 id="st">Eşle paylaş</h2><p id="shc" style="margin-top:6px" hidden>İki telefondan birlikte kayıt girmek için bu sayfanın kendi Paylaş menüsünden eşinizi e-postayla düzenleyici olarak davet edin. Aşağıdaki kod yalnızca o anki kayıtların kopyasıdır.</p><p id="shl" style="margin-top:6px">Kayıtların bir kopyasını gönderir. Sonradan girilenler iki telefon arasında kendiliğinden eşitlenmez, tekrar paylaşmanız gerekir.</p>
+<label for="ft" id="ftl"></label><textarea id="ft" readonly></textarea><small id="shint"></small><p class="err" id="serr" role="status"></p>
+<div class="btns"><button class="pri" id="cp">Kopyala</button><button id="sj">JSON dosyası kaydet</button><button data-x>Kapat</button></div></dialog>
+
+<dialog id="dimp" aria-labelledby="it"><form novalidate><h2 id="it">İçe aktar</h2><p style="margin-top:6px">Yeni kayıtlar mevcut kayıtlara eklenir. Aynı uykular iki kez yazılmaz.</p>
+<label for="ff">JSON veya CSV dosyası</label><input id="ff" type="file" accept=".json,.csv,.txt,application/json,text/csv" style="padding:10px 12px"><label for="fp">ya da eşinizden gelen kodu veya linki yapıştırın</label><textarea id="fp"></textarea>
+<p class="err" id="ierr" role="alert"></p><div class="btns"><button class="pri">Ekle</button><button type="button" data-x>Vazgeç</button></div></form></dialog>
+<script>
+{
+/* ---------- Ayarlar ---------- */
+const KEY='bebek-uyku-v2',M=60000,H=60*M,NIGHT_FROM=20,NIGHT_TO=7;
+const $=i=>document.getElementById(i);
+const now=()=>Math.floor(Date.now()/M)*M;
+
+/* ---------- Tarih ve metin ---------- */
+const fm=o=>{const f=new Intl.DateTimeFormat('tr-TR',o);return t=>f.format(t)};
+const hm=fm({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),dlong=fm({day:'numeric',month:'long',year:'numeric'}),dmon=fm({day:'numeric',month:'long'}),wday=fm({weekday:'long'}),wsh=fm({weekday:'short'});
+const at=(t,add,h=0)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+add,h).getTime()};
+// Gün sabah 07:00'de başlar; uyku, başladığı güne bölünmeden yazılır
+const day0=t=>{const d=at(t,0,NIGHT_TO);return d<=t?d:at(t,-1,NIGHT_TO)},next=t=>at(t,1,NIGHT_TO);
+const dur=ms=>{const m=Math.max(0,Math.round(ms/M)),h=Math.floor(m/60);return h?h+' sa'+(m%60?' '+m%60+' dk':''):m+' dk'};
+const suffix=ms=>Math.round(ms/M)%60===0&&ms>=H?'’tir':'’dır';
+const p2=n=>String(n).padStart(2,'0');
+const local=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+const stat=(cls,k,v)=>{const d=el('div',cls);d.append(el('small','',k),el('div','num',v));return d};
+
+/* ---------- Veri: {id, start, end|null, u: son değişiklik, demo?} ---------- */
+const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<8e15?Math.floor(v/M)*M:null;
+function clean(r,slack=0){
+  if(!r||typeof r!=='object')return null;
+  const start=num(r.start),end=r.end==null?null:num(r.end);
+  if(start===null||(r.end!=null&&end===null)||(end!==null&&end<start)||start>now()+slack||end>now()+slack)return null;
+  const o={id:typeof r.id==='string'&&/^[\w-]{1,64}$/.test(r.id)?r.id:newId(),start,end,u:Number.isFinite(r.u)?r.u:0};
+  if(r.demo===true)o.demo=true;return o;
+}
+const sortLogs=a=>a.sort((x,y)=>x.start-y.start||(x.end??Infinity)-(y.end??Infinity));
+let S={name:'',birth:'',tab:'saatler',backup:0,cloud:false,out:{},meta:false,logs:[]},storeOk=true;
+const loose=x=>clean(x,24*H); // telefon saatleri birkaç dakika farklı olabilir
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch{storeOk=false;return}
+  if(!raw)return;
+  try{
+    const d=JSON.parse(raw);
+    S={name:String(d.name||'').slice(0,30),birth:/^\d{4}-\d\d-\d\d$/.test(d.birth)?d.birth:'',tab:['saatler','gunler','ozet'].includes(d.tab)?d.tab:'saatler',backup:Number(d.backup)||0,cloud:d.cloud===true,out:d.out&&typeof d.out==='object'?d.out:{},meta:d.meta===true,logs:sortLogs((Array.isArray(d.logs)?d.logs:[]).map(loose).filter(Boolean))};
+  }catch{try{localStorage.setItem(KEY+'-bozuk',raw)}catch{}}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch{storeOk=false}}
+load();
+const openLog=()=>S.logs.findLast(x=>x.end===null);
+const lastEnded=()=>S.logs.reduce((a,x)=>x.end!==null&&(!a||x.end>a.end)?x:a,null);
+const clash=(s,e,id)=>S.logs.find(x=>x.id!==id&&s<(x.end??Infinity)&&x.start<(e??Infinity));
+
+/* ---------- Değişiklik ve geri alma ---------- */
+// Her değişiklik {kimlik: kayıt|null} olarak uygulanır; geri alma eşin girdiklerine dokunmaz
+const hist=[];let t8,quick=null;
+const body=x=>({start:x.start,end:x.end,u:x.u||0});
+function apply(ops){
+  const m=new Map(S.logs.map(x=>[x.id,x]));
+  for(const id in ops){const v=ops[id],demo=(v||m.get(id))?.demo;v?m.set(id,v):m.delete(id);if(S.cloud&&!demo)S.out[id]=v?body(v):null}
+  S.logs=sortLogs([...m.values()]);save();draw();flush();
+}
+function commit(logs,msg,q,same){
+  const a=new Map(S.logs.map(x=>[x.id,x])),b=new Map(logs.map(x=>[x.id,x])),ops={},inv={};
+  for(const [id,x] of b)if(a.get(id)!==x){ops[id]=x;inv[id]=a.get(id)||null}
+  for(const [id,x] of a)if(!b.has(id)){ops[id]=null;inv[id]=x}
+  if(same&&hist.length)hist.push({...inv,...hist.pop()});else hist.push(inv);
+  if(hist.length>30)hist.shift();
+  apply(ops);showBar(msg,true,q);
+}
+const barOn=k=>!$('bar8').hidden&&quick?.k===k;
+function showBar(msg,undo,q){
+  const b=$('bar8'),i=b.querySelector('i');b.firstElementChild.textContent=msg;$('undo8').hidden=!undo;b.hidden=false;
+  quick=q||null;$('ago').hidden=!q;
+  if(q)$('ago').replaceChildren(...[0,5,10,20,30].map(m=>{const x=el('button','',m?m+' dk önce':'Şimdi');x.dataset.m=m;x.setAttribute('aria-pressed',m===q.m);x.disabled=!quickOk(q,m);return x}));
+  i.style.animation='none';i.offsetWidth;i.style.animation='';
+  clearTimeout(t8);t8=setTimeout(()=>b.hidden=true,8000);
+}
+function quickOk(q,m){
+  const x=S.logs.find(y=>y.id===q.id),t=q.t-m*M;if(!x)return false;
+  return q.k==='start'?!clash(t,null,x.id):t>x.start||m===0;
+}
+function undo(){
+  if(!hist.length)return;
+  const inv=hist.pop();for(const id in inv)if(inv[id])inv[id]={...inv[id],u:Date.now()};
+  apply(inv);showBar('Geri alındı',false);
+}
+const put=(id,ch)=>S.logs.map(x=>x.id===id?{...x,...ch,u:Date.now()}:x);
+
+/* ---------- Bulut: her uyku ayrı belge, gönderilemeyenler S.out içinde bekler ---------- */
+let db=null,col=null,server={},older={},wait=!!self.claude,synced=false,busy=false,cloudMsg='';
+const waiting=()=>Object.keys(S.out).length+(S.meta?1:0);
+function rebuild(){
+  const m={...older,...server};for(const id in S.out)S.out[id]?m[id]=S.out[id]:delete m[id];
+  S.logs=sortLogs([...S.logs.filter(x=>x.demo),...Object.entries(m).map(([id,v])=>loose({id,start:v.start,end:v.end,u:v.u})).filter(Boolean)]);
+}
+async function flush(){
+  if(busy||!col||!S.cloud||!synced)return;busy=true;
+  try{
+    for(const id of Object.keys(S.out)){
+      const v=S.out[id],js=JSON.stringify(v);
+      v?await col.doc(id).set(v):await col.doc(id).delete();
+      delete older[id];v?server[id]=v:delete server[id];
+      if(JSON.stringify(S.out[id])===js){delete S.out[id];save()}
+    }
+    if(S.meta){const n=S.name,b=S.birth;await db.doc('ayar/bebek').set({name:n,birth:b});if(n===S.name&&b===S.birth){S.meta=false;save()}}
+    cloudMsg='';
+  }catch(e){cloudMsg=e?.code==='invalid_argument'?'Bu hesabın kayıt izni yok. Sayfanın sahibi sizi düzenleyici yapmalı.':e?.code==='quota_exceeded'?'Bulut alanı doldu, JSON yedeği alın.':'Son kayıtlar bu telefonda bekliyor, yeniden gönderilecek.'}
+  busy=false;draw();
+}
+// İlk bağlantıda bu tarayıcıdaki kayıtları buluta taşı
+function adopt(){
+  const mine=S.logs.filter(x=>!x.demo),there=Object.values({...older,...server});let add=0,skip=0;
+  if(mine.length)try{localStorage.setItem(KEY+'-tasima-yedegi',JSON.stringify(mine))}catch{}
+  for(const x of mine){
+    if(there.some(y=>y.start===x.start))continue;
+    if(there.some(y=>x.start<(y.end??Infinity)&&y.start<(x.end??Infinity))){skip++;continue}
+    S.out[x.id]=body(x);add++;
+  }
+  S.cloud=true;
+  if(add||skip)showBar(add+' kayıt buluta taşındı'+(skip?', '+skip+' kayıt buluttakiyle çakıştığı için eklenmedi':''),false);
+}
+async function connect(){
+  const slow=setTimeout(()=>{wait=false;cloudMsg='Buluta ulaşılamadı. Yeni kayıtlar bu telefonda bekler, bağlanınca gönderilir.';draw()},10000);
+  try{db=await self.claude?.use('db')}catch{}
+  if(!db){clearTimeout(slow);wait=false;cloudMsg=S.cloud?'Buluta bağlanılamadı. Claude hesabınızla oturum açın.':'';return draw()}
+  col=db.collection('sleeps');
+  const lost=()=>{clearTimeout(slow);wait=false;cloudMsg='Bulut bağlantısı kesildi. Sayfayı kapatıp yeniden açın.';draw()};
+  col.orderBy('start','desc').limit(1000).onSnapshot(async q=>{
+    const nw=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
+    // Pencereden taşan eski kayıtları elde tut
+    if(q.size>=1000){const min=q.docs.at(-1).data().start;for(const id in server)if(!nw[id]&&server[id].start<=min)older[id]=server[id]}
+    for(const id in nw)delete older[id];
+    server=nw;
+    if(q.metadata.fromCache)return S.cloud&&(rebuild(),draw());
+    clearTimeout(slow);
+    if(!synced){synced=true;if(q.size>=1000)await loadOlder(q.docs.at(-1).data().start);if(!S.cloud)adopt();cloudMsg=''}
+    else if(!S.cloud)return;
+    wait=false;rebuild();save();draw();flush();
+  },lost);
+  db.doc('ayar/bebek').onSnapshot(d=>{
+    if(S.meta)return;
+    if(d.exists){const v=d.data();S.name=String(v.name||'').slice(0,30);S.birth=/^\d{4}-\d\d-\d\d$/.test(v.birth)?v.birth:'';save();draw()}
+    else if(!d.metadata.fromCache&&(S.name||S.birth)){S.meta=true;save();flush()}
+  },()=>{});
+}
+async function loadOlder(before){
+  try{for(;;){const q=await col.where('start','<',before).orderBy('start','desc').limit(1000).get();q.docs.forEach(d=>older[d.id]=d.data());if(q.size<1000)return;before=q.docs.at(-1).data().start}}catch{cloudMsg='En eski kayıtlar açılamadı.'}
+}
+addEventListener('online',flush);
+
+/* ---------- Uyku penceresi tahmini ---------- */
+// Yaklaşık uyanık kalma aralıkları (saat), yaşa göre; bebeğe göre değişir
+const AGE=[[1,.5,1],[3,1,2],[4,1.25,2.5],[7,2,4],[10,2.5,4.5],[13,3,6]];
+function windowFor(){
+  const from=at(now(),-7),L=S.logs.filter(x=>x.start>=from),g=[];
+  for(let i=1;i<L.length;i++)if(L[i-1].end!==null){const d=L[i].start-L[i-1].end;if(d>=20*M&&d<=8*H)g.push(d)}
+  if(g.length>=5){g.sort((a,b)=>a-b);const q=p=>g[Math.round((g.length-1)*p)];let a=q(.25),b=q(.75);if(b-a<20*M){const m=(a+b)/2;a=m-10*M;b=m+10*M}return{a,b,why:'son 7 günün düzenine göre tahmin'}}
+  if(S.birth){const [y,mo,d]=S.birth.split('-').map(Number),n=new Date(),m=(n.getFullYear()-y)*12+n.getMonth()+1-mo-(n.getDate()<d?1:0),r=m>=0&&AGE.find(x=>m<x[0]);if(r)return{a:r[1]*H,b:r[2]*H,why:'yaşına göre yaklaşık tahmin'}}
+  return null;
+}
+
+/* ---------- Hesaplar ---------- */
+const over=(s,e,a,b)=>Math.max(0,Math.min(e,b)-Math.max(s,a));
+const nightPart=(s,e)=>{let t=0;for(let d=day0(s);d<e;d=next(d))t+=over(s,e,at(d,0,NIGHT_FROM),next(d));return t};
+const isNightBlock=x=>at(x.start,1)<(x.end??now());
+// Gece uykusu 07:00'yi geçse de uyanana kadar aynı gün sürer
+const today=()=>{const o=openLog(),n=now();return day0(o&&o.start<=n&&n-o.start<16*H?o.start:n)};
+function dayStat(d){
+  const n=now(),own=S.logs.filter(x=>day0(x.start)===d),prev=S.logs.reduce((m,x)=>x.start<d?Math.max(m,x.end??n):m,0),lastE=own.reduce((m,x)=>Math.max(m,x.end??n),0);
+  const a=Math.max(d,prev,S.logs[0]?.start??n),b=d===today()?n:Math.min(n,Math.max(next(d),lastE));let c=a,sl=0,ni=0;
+  for(const x of own){const s=Math.max(x.start,c),e=Math.min(x.end??n,b);if(e>s){sl+=e-s;ni+=nightPart(s,e);c=e}}
+  const seg=S.logs.map(x=>[Math.max(x.start,d),Math.min(x.end??n,next(d))]).filter(g=>g[1]>g[0]);
+  return{d,seg,sl,ni,da:sl-ni,aw:Math.max(0,b-a-sl),any:own.length>0,a:Math.max(d,S.logs[0]?.start??n),b:Math.min(next(d),n),blocks:own.filter(isNightBlock)};
+}
+function bar(r){
+  const b=el('div','bar'),len=next(r.d)-r.d,add=(s,e,c)=>{const i=el('i',c);i.style.left=(s-r.d)/len*100+'%';i.style.width=(e-s)/len*100+'%';b.append(i)};
+  if(r.b>r.a&&(r.seg.length||r.d===today()))add(r.a,r.b,'');r.seg.forEach(g=>add(g[0],g[1],'z'));
+  b.setAttribute('role','img');b.setAttribute('aria-label','Uyku saatleri: '+(r.seg.map(g=>hm(g[0])+'–'+hm(g[1])).join(', ')||'yok'));return b;
+}
+const endTxt=(x,sep)=>x.end===null?'sürüyor':hm(x.end);
+function blockNote(x){
+  const d=el('div','note');
+  d.append(el('b','',(x.end===null?'Gece bloğu (sürüyor): ':'Gece bloğu: ')+dur((x.end??now())-x.start)),document.createTextNode(' ('+hm(x.start)+'–'+endTxt(x)+')'));
+  return d;
+}
+
+/* ---------- Çizim ---------- */
+let sel=null,shown=14;
+const days=()=>{const r=[];if(S.logs.length)for(let d=today(),f=day0(S.logs[0].start);d>=f;d=at(d,-1,NIGHT_TO))r.push(d);return r};
+const lastEvent=()=>{const o=openLog();if(o)return{x:o,k:'start',t:o.start,n:'Uyudu'};const l=lastEnded();return l&&{x:l,k:'end',t:l.end,n:'Uyandı'}};
+function shiftOk(delta){
+  const v=lastEvent();if(!v)return'Önce bir kayıt ekleyin';
+  const t=v.t+delta;
+  if(t>now())return'Saat ileri alınamaz, şu anı geçiyor';
+  if(v.k==='end'&&t<=v.x.start)return'Uyanma saati uyumadan önceye alınamaz';
+  if(clash(v.k==='start'?t:v.x.start,v.k==='start'?null:t,v.x.id))return'Başka bir uykuyla çakışıyor';
+  return'';
+}
+function draw(){
+  const n=now(),o=openLog(),l=lastEnded(),has=S.logs.length>0;
+  $('name').firstElementChild.textContent=S.name||'Bebeğin adı';
+  const k=waiting(),cl=S.cloud&&col;
+  $('store').textContent=wait?'Buluta bağlanıyor…':cl?(k&&cloudMsg?k+' değişiklik bekliyor':k?'Kaydediliyor…':'Bulutta kayıtlı'):storeOk?'Yerel Kayıt + Yedek':'Tarayıcı kayda izin vermiyor, yedek alın';
+  $('store').className='sm'+(cloudMsg||(!storeOk&&!cl)?' bad':'');$('cm').hidden=!cloudMsg;$('cm').textContent=cloudMsg;
+  const age=S.backup?Math.floor((at(n,0)-at(S.backup,0))/(24*H)+.1):-1;
+  $('bk').textContent=(cl?'Kayıtlar Claude hesabınızda, bulutta durur. ':'Kayıtlar yalnızca bu tarayıcıda durur. ')+(age<0?'Henüz yedek alınmadı.':'Son yedek: '+(age===0?'bugün':age+' gün önce')+'.')+(cl?'':' Tarayıcı verisi silinirse kayıtlar da gider; düzenli yedek alın.');
+  $('demo').hidden=!S.logs.some(x=>x.demo);
+  if(o){
+    $('state').textContent='Uyuyor • '+dur(n-o.start)+suffix(n-o.start)+' uyuyor';
+    $('hint').textContent='Saat '+hm(o.start)+' uyudu.'+(n-o.start>16*H?' Uyandı’ya basmayı unuttuysanız kaydın üstüne dokunup saatini girin.':'');
+  }else if(l){
+    $('state').textContent='Uyanık • '+dur(n-l.end)+suffix(n-l.end)+' uyanık';
+    const w=windowFor();let t='Saat '+hm(l.end)+' uyandı. ';
+    if(n-l.end>12*H)t+='Uzun süredir kayıt girilmedi.';
+    else if(!w)t+='Uyku penceresi tahmini için doğum tarihini ekleyin ya da birkaç gün kayıt tutun.';
+    else{const a=l.end+w.a,b=l.end+w.b;t+=(n>b?'Tahmini uyku penceresi geçti: ':n>=a?'Şu an uyku penceresinde: ':'Sonraki uyku penceresi: ')+hm(a)+'–'+hm(b)+' ('+w.why+').'}
+    $('hint').textContent=t;
+  }else{$('state').textContent='Hazır';$('hint').textContent='Bebek uyuyunca Uyudu kartına basın.'}
+  $('sleep').setAttribute('aria-disabled',wait||!!o);$('wake').setAttribute('aria-disabled',wait||!o);
+  $('ss').textContent=o?'şu an uyuyor':'saati kaydet';$('ws').textContent=o?'saati kaydet':l?'şu an uyanık':'önce uyusun';
+  $('undo').disabled=!hist.length;$('m5').disabled=!!shiftOk(-5*M);$('p5').disabled=!!shiftOk(5*M);
+  const v=lastEvent();$('last').textContent=v?'±5 dk son saati değiştirir: '+v.n+' '+hm(v.t):'';
+  $('e2').hidden=has||wait;$('forgot').disabled=wait;$('daycard').hidden=!has;
+  document.querySelectorAll('[role=tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===S.tab)});
+  $('view').setAttribute('aria-labelledby','tab-'+S.tab);
+
+  const all=days();
+  if(has){
+    const d=sel!==null&&all.includes(sel)?sel:all[0],i=all.indexOf(d),r=dayStat(d);
+    $('dn').textContent=i===0?'Bugün toplam uyku':dmon(d)+' '+wday(d)+', toplam uyku';$('dtot').textContent=dur(r.sl);$('dp').disabled=i>=all.length-1;$('dx').disabled=i<=0;
+    const hr=el('div','hrs');for(const k of['07','13','19','01','07'])hr.append(el('span','',k));
+    const st=el('div','st');st.append(stat('s','Gece',dur(r.ni)),stat('s','Gündüz',dur(r.da)),stat('w','Uyanık',dur(r.aw)));
+    const legend=el('small','','Gün sabah 07.00’de başlar. Gece 20.00–07.00 arası sayılır.');legend.style.cssText='display:block;margin-top:8px';
+    $('dbox').replaceChildren(bar(r),hr,st,legend,...r.blocks.map(blockNote));
+  }
+  const fid=document.activeElement?.dataset?.id;
+  $('view').replaceChildren(({saatler:vHours,gunler:vDays,ozet:vSum})[S.tab](all));
+  if(fid)[...document.querySelectorAll('.row')].find(b=>b.dataset.id===fid)?.focus({preventScroll:true});
+}
+const none=t=>el('p','sm',t);
+const moreBtn=(f,all)=>{if(all.length>shown){const b=el('button','','Daha eski günleri göster');b.dataset.more=1;f.append(b)}};
+function vHours(all){
+  const f=document.createDocumentFragment(),L=S.logs,n=now();f.append(el('h2','','Son Kayıtlar'));
+  if(!L.length){f.append(none('Henüz kayıt yok.'));return f}
+  const min=all[Math.min(shown,all.length)-1];let head=0;
+  for(let i=L.length-1;i>=0&&day0(L[i].start)>=min;i--){
+    const x=L[i],d=day0(x.start);if(d!==head){head=d;f.append(el('h3','',dlong(d)+' '+wday(d)))}
+    const b=el('button','row'),a=el('span'),z=el('span');b.dataset.id=x.id;
+    a.append(el('span','num',hm(x.start)+' – '+(x.end===null?'…':hm(x.end))));
+    if(at(x.start,0)!==at(d,0))a.append(el('small','',dmon(x.start)+' sabaha karşı'));
+    if(isNightBlock(x))a.append(el('small','s','Gece bloğu: '+dur((x.end??n)-x.start)));
+    if(x.end===null)z.append(el('span','pill','Uykuda kaldı'));
+    z.append(el('small','',dur((x.end??n)-x.start)));
+    b.append(a,z);f.append(b);
+    const p=L[i-1];if(p&&p.end!==null&&x.start>p.end)f.append(el('div','gap',dur(x.start-p.end)+' uyanık kaldı'));
+  }
+  moreBtn(f,all);return f;
+}
+function vDays(all){
+  const f=document.createDocumentFragment();const h=el('h2','','Günler');h.style.marginBottom='8px';f.append(h);
+  if(!all.length){f.append(none('Her günün toplam uykusu burada görünecek.'));return f}
+  for(const d of all.slice(0,shown)){
+    const r=dayStat(d),b=el('button','row'),a=el('span'),z=el('span'),any=r.any||d===all[0];b.dataset.day=d;b.style.marginBottom='8px';
+    a.append(el('b','',d===all[0]?'Bugün':dlong(d)),el('small','',d===all[0]?dlong(d)+' '+wday(d):wday(d)));
+    z.append(el('span',any?'num s':'sm',any?dur(r.sl):'Kayıt yok'));if(any)z.append(el('small','',dur(r.aw)+' uyanık'));
+    b.append(a,z);
+    f.append(b);
+  }
+  moreBtn(f,all);return f;
+}
+function vSum(all){
+  const c=el('div','card');c.append(el('h2','','Son 7 gün'));
+  const R=all.slice(0,7).map(dayStat);
+  if(!R.length){c.append(none('Özet için birkaç kayıt gerekiyor.'));return c}
+  const first=all.at(-1),full=R.slice(1).filter(r=>r.d!==first&&r.any),avg=k=>dur(full.reduce((a,r)=>a+r[k],0)/full.length);
+  const from=at(now(),-6),W=S.logs.filter(x=>x.start>=from),long=W.reduce((a,x)=>Math.max(a,(x.end??now())-x.start),0);
+  const naps=full.length?full.reduce((a,r)=>a+S.logs.filter(x=>x.start>=r.d&&x.start<next(r.d)&&!isNightBlock(x)&&new Date(x.start).getHours()>=NIGHT_TO&&new Date(x.start).getHours()<NIGHT_FROM).length,0)/full.length:0;
+  const st=el('div','st');
+  if(full.length)st.append(stat('s','Günlük uyku',avg('sl')),stat('s','Gece',avg('ni')),stat('s','Gündüz',avg('da')),stat('w','Uyanık',avg('aw')),stat('','Gündüz uykusu',naps.toLocaleString('tr-TR',{maximumFractionDigits:1})+' kez'));
+  st.append(stat('','En uzun uyku',dur(long)));
+  c.append(none(full.length?full.length+' tam günün ortalaması. Bugün ve ilk gün ortalamaya girmez.':'Ortalamalar ilk tam günden sonra görünür.'),st);
+  const w=el('div','wk'),mx=Math.max(...R.map(r=>r.sl),1);
+  for(const r of R){const t=el('div','tr'),a=el('i'),b=el('i','g');a.style.width=r.ni/mx*100+'%';b.style.width=r.da/mx*100+'%';if(r.ni)t.append(a);if(r.da)t.append(b);
+    w.append(el('span','',r.d===all[0]?'Bugün':wsh(r.d)),t,el('b','',r.sl?dur(r.sl):'–'))}
+  const k=el('div','key');for(const [q,x] of[['var(--zz)','Gece'],['#a9b9ff','Gündüz']]){const s=el('span'),i=el('i');i.style.background=q;s.append(i,x);k.append(s)}
+  c.append(w,k);return c;
+}
+
+/* ---------- Sayfalar ---------- */
+function page(o){
+  $('home').hidden=o;$('other').hidden=!o;
+  $(o?'gohome':'goother').removeAttribute('aria-current');$(o?'goother':'gohome').setAttribute('aria-current','page');
+  scrollTo(0,0);
+}
+$('gohome').onclick=()=>page(false);$('goother').onclick=()=>page(true);
+
+/* ---------- Ana tuşlar ---------- */
+const said=(k,t,s)=>k==='start'?'Uyudu, '+hm(t):'Uyandı, '+hm(t)+'. '+dur(t-s)+' uyudu';
+$('sleep').onclick=()=>{if(wait)return;const o=openLog();if(o&&barOn('start'))return;if(o)return showBar('Zaten uyuyor, '+hm(o.start)+' uyudu',false);
+  const t=Math.max(now(),lastEnded()?.end??0),id=newId();sel=null;commit([...S.logs,{id,start:t,end:null,u:Date.now()}],said('start',t),{id,k:'start',t,m:0})};
+$('wake').onclick=()=>{if(wait)return;const os=S.logs.filter(x=>x.end===null);if(!os.length&&barOn('end'))return;if(!os.length)return showBar('Zaten uyanık. Önce Uyudu’ya basın',false);
+  // İki telefondan da Uyudu'ya basıldıysa en erken kaydı tut
+  const o=os[0],t=Math.max(now(),o.start);sel=null;commit(put(o.id,{end:t}).filter(x=>x.id===o.id||x.end!==null),said('end',t,o.start),{id:o.id,k:'end',t,m:0})};
+$('ago').onclick=e=>{const b=e.target.closest('button');if(!b||!quick)return;const q={...quick,m:+b.dataset.m},x=S.logs.find(y=>y.id===q.id);if(!x||!quickOk(q,q.m))return;
+  const t=q.t-q.m*M;commit(put(q.id,{[q.k]:t}),said(q.k,t,x.start),q,true)};
+$('undo').onclick=$('undo8').onclick=undo;
+const shift=m=>{const e=shiftOk(m*M);if(e)return showBar(e,false);const v=lastEvent();commit(put(v.x.id,{[v.k]:v.t+m*M}),v.n+' saati '+hm(v.t+m*M)+' oldu')};
+$('m5').onclick=()=>shift(-5);$('p5').onclick=()=>shift(5);
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;shown=14;save();draw()}};
+const go=k=>{const a=days(),i=a.indexOf(sel!==null&&a.includes(sel)?sel:a[0])+k;if(a[i]!==undefined){sel=i?a[i]:null;draw()}};
+$('dp').onclick=()=>go(1);$('dx').onclick=()=>go(-1);
+$('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id)edit(b.dataset.id);else if(b.dataset.more){shown+=30;draw()}
+  else if(b.dataset.day){sel=+b.dataset.day;$('det').open=true;draw();$('daycard').scrollIntoView({block:'center'})}};
+
+/* ---------- Pencereler ---------- */
+const show=d=>{if(!d.open)d.showModal()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+let editing=null;
+function edit(id,v){
+  const x=id&&S.logs.find(y=>y.id===id);if(id&&!x)return;
+  editing=id||null;$('dt').textContent=id?'Kaydı düzenle':'Saat gir';$('del').hidden=!id;$('eerr').textContent='';
+  $('fs').value=v?v.s:local(x.start);$('fe').value=v?v.e:x.end===null?'':local(x.end);$('fs').max=$('fe').max=local(now());show($('dedit'));
+}
+const manual=()=>{const o=openLog();if(o)return edit(o.id,{s:local(o.start),e:local(now())});const l=lastEnded(),n=now(),s=Math.max(n-H,l?l.end:0);edit(null,s<n?{s:local(s),e:local(n)}:{s:'',e:''})};
+$('forgot').onclick=manual;
+$('dedit').querySelector('form').onsubmit=ev=>{
+  ev.preventDefault();const err=t=>$('eerr').textContent=t,s=new Date($('fs').value).getTime(),e=$('fe').value?new Date($('fe').value).getTime():null;
+  if(!Number.isFinite(s))return err('Uyuduğu saati girin.');
+  if($('fe').validity.badInput)return err('Uyandığı saati tam girin.');
+  if(s>now()||e>now())return err('Gelecekteki bir saat girilemez.');
+  if(e!==null&&e<=s)return err('Uyandığı saat uyuduğu saatten sonra olmalı.');
+  const c=clash(s,e,editing);
+  if(c)return err(dmon(c.start)+' '+hm(c.start)+'–'+endTxt(c)+' uykusuyla çakışıyor.'+(e===null?' Uyandığı saati de girin.':''));
+  $('dedit').close();if(!$('other').hidden)page(false);
+  commit(editing?put(editing,{start:s,end:e}):[...S.logs,{id:newId(),start:s,end:e,u:Date.now()}],'Kaydedildi');
+};
+$('del').onclick=()=>{$('dedit').close();commit(S.logs.filter(x=>x.id!==editing),'Kayıt silindi')};
+$('name').onclick=()=>{$('fn').value=S.name;$('fb').value=S.birth;$('fb').max=local(now()).slice(0,10);$('nerr').textContent='';show($('dname'))};
+$('dname').querySelector('form').onsubmit=e=>{e.preventDefault();if($('fb').validity.badInput||$('fb').value>local(now()).slice(0,10))return $('nerr').textContent='Geçerli bir doğum tarihi girin.';
+  S.name=$('fn').value.trim();S.birth=$('fb').value;if(S.cloud)S.meta=true;save();draw();flush();$('dname').close()};
+
+/* ---------- Örnek veri ---------- */
+$('e2').onclick=()=>{
+  const n=now(),L=[],add=(d,h,m,len)=>{const s=at(n,d,h)+m*M;if(s+len*M<=n-30*M)L.push({id:newId(),start:s,end:s+len*M,u:0,demo:true})};
+  for(let d=-6;d<=0;d++){const j=(d+6)*7%4*5;add(d-1,21,j,540-j);add(d,8,20+j,70);add(d,12,j,95);add(d,16,10+j,50)}
+  page(false);commit(L,'Örnek veri yüklendi');
+};
+$('demodel').onclick=()=>{sel=null;commit(S.logs.filter(x=>!x.demo),'Örnekler silindi')};
+
+/* ---------- Dışa aktarma ---------- */
+const real=()=>S.logs.filter(x=>!x.demo);
+const stamp=()=>local(now()).slice(0,10);
+const toJSON=()=>JSON.stringify({uygulama:'bebek-uyku-takibi',surum:2,ad:S.name,dogum:S.birth,kayitlar:real().map(({id,start,end,u})=>({id,start,end,u}))},null,1);
+const toCSV=()=>'\ufeff'+['uyudu;uyandi;sure_dk;kimlik',...real().map(x=>[local(x.start).replace('T',' '),x.end===null?'':local(x.end).replace('T',' '),x.end===null?'':(x.end-x.start)/M,x.id].join(';'))].join('\r\n');
+const framed=self!==self.top;
+let dl=null;(async()=>{try{dl=await self.claude?.use('downloads')}catch{}})();
+async function saveFile(name,text,type){
+  if(!real().length)return'Dışa aktarılacak gerçek kayıt yok. Örnek kayıtlar yedeğe girmez.';
+  try{
+    const file=new File([text],name,{type}),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    if(app&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+    else if(dl)await dl.save({filename:name,data:new Blob([text],{type})});
+    else if(framed)return'Bu görünümde dosya indirilemiyor. Eşle paylaş penceresindeki kodu kopyalayıp saklayın.';
+    else{const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+    S.backup=Date.now();save();draw();return'';
+  }catch{return'Dosya kaydedilmedi.'}
+}
+const xJ=()=>saveFile('bebek-uyku-'+stamp()+'.json',toJSON(),'application/json');
+$('xj').onclick=async()=>showBar(await xJ()||'JSON yedeği hazır',false);
+$('xc').onclick=async()=>showBar(await saveFile('bebek-uyku-'+stamp()+'.csv',toCSV(),'text/csv')||'CSV dosyası hazır',false);
+
+/* ---------- Paylaşım kodu: BU1.<ad>.<başlangıç dk-süre dk>… (36 tabanı) ---------- */
+const canLink=false; // ana ekran uygulaması linkleri açamaz, kod yapıştırılır
+const encode=()=>'BU1.'+encodeURIComponent(S.name).replace(/\./g,'%2E')+'.'+real().filter(x=>x.start>=at(now(),-30)||x.end===null).map(x=>(x.start/M).toString(36)+'-'+(x.end===null?'x':((x.end-x.start)/M).toString(36))).join('.');
+function decode(t){
+  const m=/BU1\.([^.\s]*)\.([0-9a-z.x-]+)/.exec(t);if(!m)return null;
+  let ad='';try{ad=decodeURIComponent(m[1]).slice(0,30)}catch{}
+  return{ad,logs:m[2].split('.').map(p=>{const[a,b]=p.split('-'),s=parseInt(a,36)*M;return{start:s,end:b==='x'?null:s+parseInt(b,36)*M}})};
+}
+$('share').onclick=()=>{
+  $('shc').hidden=!S.cloud;$('shl').hidden=S.cloud;const ok=real().length>0,c=ok?encode():'';
+  $('ftl').textContent=canLink?'Paylaşım linki':'Paylaşım kodu';$('ft').value=c&&canLink?location.origin+location.pathname+'#'+c:c;
+  $('shint').textContent=(canLink?'Eşiniz linki açınca kayıtlar için onay sorulur.':'Eşiniz uygulamada İçe Aktar’a basıp bu kodu yapıştırır.')+' Son 30 gün gider; tamamı için JSON dosyasını gönderin. Alan kişi uyku saatlerini ve adı görür.';
+  $('serr').textContent=ok?'':'Paylaşılacak gerçek kayıt yok.';$('cp').disabled=$('sj').disabled=!ok;show($('dshare'));
+};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('ft').value);$('serr').textContent='Kopyalandı. Mesajla eşinize gönderin.'}catch{$('ft').focus();$('ft').select();$('serr').textContent='Metin seçildi, elle kopyalayın.'}};
+$('sj').onclick=async()=>$('serr').textContent=await xJ()||'JSON dosyası hazır.';
+
+/* ---------- İçe aktarma ---------- */
+function parseCSV(t){
+  const L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(x=>x.trim()),sep=L[0].includes(';')?';':L[0].includes('\t')?'\t':',';
+  const cut=l=>l.split(sep).map(x=>x.trim().replace(/^"|"$/g,'')),h=cut(L[0]).map(x=>x.toLowerCase()),a=h.indexOf('uyudu'),b=h.indexOf('uyandi'),k=h.indexOf('kimlik');
+  if(a<0||b<0)return null;
+  const ts=v=>{let m=/^(\d{4})-(\d\d?)-(\d\d?)[ T](\d\d?):(\d\d)/.exec(v);if(m)return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime();
+    m=/^(\d\d?)[./](\d\d?)[./](\d{4}) (\d\d?):(\d\d)/.exec(v);return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]).getTime():NaN};
+  return{ad:'',logs:L.slice(1).map(l=>{const c=cut(l);return{id:c[k],start:ts(c[a]),end:c[b]?ts(c[b]):null}})};
+}
+function parseAny(t){
+  t=t.trim();if(!t)return null;
+  if(/^[\ufeff]?[[{]/.test(t)){try{const d=JSON.parse(t.replace(/^\ufeff/,'')),a=Array.isArray(d)?d:d.kayitlar||d.logs;return Array.isArray(a)?{ad:typeof d.ad==='string'?d.ad.slice(0,30):'',dogum:d.dogum,logs:a}:null}catch{return null}}
+  return decode(t)||parseCSV(t);
+}
+function merge(d){
+  const nm=S.name,bd=S.birth,old=S.logs,base=S.logs.filter(x=>!x.demo);let add=0,upd=0,same=0,skip=0;
+  const inc=d.logs.map(r=>{const c=clean(r);if(!c)skip++;else delete c.demo;return c}).filter(Boolean);
+  S.logs=base;
+  for(const r of sortLogs(inc)){
+    const m=S.logs.find(x=>x.id===r.id)||S.logs.find(x=>x.start===r.start);
+    if(m){
+      const newer=m.id===r.id&&r.u>m.u,closes=m.end===null&&r.end!==null&&m.start===r.start;
+      if((m.start===r.start&&m.end===r.end)||!(newer||closes)){same++;continue}
+      if(clash(r.start,r.end,m.id)){skip++;continue}
+      S.logs=S.logs.map(x=>x===m?{...x,start:r.start,end:r.end,u:r.u||Date.now()}:x);upd++;
+    }else if(clash(r.start,r.end)||(r.end!==null&&r.end===r.start))skip++;
+    else{S.logs=[...S.logs,r];add++}
+  }
+  const res=S.logs;S.logs=old;
+  const msg=[add+' yeni kayıt',upd&&upd+' güncellendi',same&&same+' zaten vardı',skip&&skip+' çakışan veya hatalı kayıt atlandı'].filter(Boolean).join(', ');
+  if(!S.name&&d.ad)S.name=d.ad;if(!S.birth&&/^\d{4}-\d\d-\d\d$/.test(d.dogum))S.birth=d.dogum;if(S.cloud&&(S.name!==nm||S.birth!==bd))S.meta=true;
+  if(add||upd)commit(res,msg);else{save();draw();flush();showBar(msg,false)}
+}
+const openImp=v=>{$('dimp').querySelector('form').reset();$('ierr').textContent='';$('fp').value=v||'';show($('dimp'))};
+$('im').onclick=()=>openImp();
+$('dimp').querySelector('form').onsubmit=async e=>{
+  e.preventDefault();let t=$('fp').value;
+  try{const f=$('ff').files[0];if(f)t=await f.text()}catch{return $('ierr').textContent='Dosya okunamadı.'}
+  if(!t.trim())return $('ierr').textContent='Dosya seçin ya da kodu yapıştırın.';
+  const d=parseAny(t);if(!d||!d.logs.length)return $('ierr').textContent='Bu içerik tanınmadı. Uygulamadan alınmış JSON, CSV ya da paylaşım kodu kullanın.';
+  $('dimp').close();page(false);merge(d);
+};
+// Paylaşım linkiyle açıldıysa onay iste, sonra adresi temizle
+function fromLink(){if(!location.hash.startsWith('#BU1.'))return;const c=location.hash.slice(1);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  openImp(c);const d=decode(c);$('ierr').textContent=d?'Linkten '+d.logs.length+' kayıt geldi. Eklemek için Ekle’ye basın.':'Link eksik ya da bozuk.'}
+addEventListener('hashchange',fromLink);
+
+/* ---------- Canlı kalma ---------- */
+addEventListener('storage',e=>{if(e.key===KEY){hist.length=0;load();draw()}}); // başka sekmede değişti
+setInterval(()=>{if(!document.hidden)draw();if(waiting())flush()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+const FIELDS={dedit:['fs','fe'],dname:['fn','fb'],dimp:['fp']},hot=self.claude?.hot;
+hot?.snapshot(()=>{const k=Object.keys(FIELDS).find(i=>$(i).open);return k?{k,editing,v:FIELDS[k].map(i=>$(i).value)}:{}});
+draw();fromLink();connect();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+hot?.ready(d=>{if(!d?.k||!FIELDS[d.k])return;if(d.k==='dedit')edit(d.editing,{s:d.v[0],e:d.v[1]});else{$(d.k==='dname'?'name':'im').click();FIELDS[d.k].forEach((i,n)=>$(i).value=d.v[n])}});
+}
+</script></body></html>
