@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#150e28">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#150e28;--card:#221839;--card2:#33254f;--line:#45356a;--ink:#f3edff;--soft:#c5b9de;--sleep:#aab6ff;--zz:#6577ff;--night:#3f4fd6;--sun:#f5b83d;--red:#ffb0bd}
-*{box-sizing:border-box;min-width:0;touch-action:manipulation}
+*{box-sizing:border-box;min-width:0;touch-action:pan-y}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -93,7 +93,7 @@ body::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:env(safe-
 <main>
 <header>
 <div class="top"><h1>Bebek Uyku Takibi</h1></div>
-<div class="meta" style="margin-top:8px"><button id="name" aria-label="Bebek adını düzenle"><span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button><span class="sm" id="store"></span></div>
+<div class="meta" style="margin-top:8px"><button id="name" aria-label="Bebek adını düzenle"><span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button></div>
 </header>
 <p id="cm" class="note" role="status" style="margin:0" hidden></p>
 <div id="demo" class="card" hidden><span>Örnek veri gösteriliyor</span><button id="demodel">Örnekleri sil ve başla</button></div>
@@ -113,7 +113,7 @@ body::before{content:"";position:fixed;z-index:3;inset:0 0 auto;height:env(safe-
 <div class="page" id="other" hidden>
 <section class="card"><h2>Saat düzelt</h2><div class="tools"><button id="undo">Geri Al</button><button id="m5">−5 dk</button><button id="p5">+5 dk</button><button id="forgot">Basmayı Unuttum, Saat Gir</button><small id="last"></small></div></section>
 <section class="card"><h2>Eşle paylaş</h2><div class="btns"><button id="share">Paylaşım seçenekleri</button></div></section>
-<section class="card"><h2>Veri ve yedek</h2><p class="sm" id="bk" style="margin-top:4px"></p>
+<section class="card"><h2>Veri ve yedek</h2><p class="sm" id="store" style="margin-top:4px"></p><p class="sm" id="bk" style="margin-top:4px"></p>
 <div class="btns"><button id="xj">JSON Dışa Aktar</button><button id="xc">CSV Dışa Aktar</button><button id="im">İçe Aktar</button><button id="e2">Örnek Veri Yükle</button></div></section>
 </div>
 </main>
@@ -336,7 +336,7 @@ function draw(){
   $('name').firstElementChild.textContent=S.name||'Bebeğin adı';
   const k=waiting(),cl=S.cloud&&col;
   $('store').textContent=wait?'Buluta bağlanıyor…':cl?(k&&cloudMsg?k+' değişiklik bekliyor':k?'Kaydediliyor…':'Bulutta kayıtlı'):storeOk?'Yerel Kayıt + Yedek':'Tarayıcı kayda izin vermiyor, yedek alın';
-  $('store').className='sm'+(cloudMsg||(!storeOk&&!cl)?' bad':'');$('cm').hidden=!cloudMsg;$('cm').textContent=cloudMsg;
+  $('store').className='sm'+(cloudMsg||(!storeOk&&!cl)?' bad':'');const warn=cloudMsg||(!storeOk&&!cl?'Tarayıcı kayda izin vermiyor, kayıtlar kaybolabilir.':'');$('cm').hidden=!warn;$('cm').textContent=warn;
   const age=S.backup?Math.floor((at(n,0)-at(S.backup,0))/(24*H)+.1):-1;
   $('bk').textContent=(cl?'Kayıtlar Claude hesabınızda, bulutta durur. ':'Kayıtlar yalnızca bu tarayıcıda durur. ')+(age<0?'Henüz yedek alınmadı.':'Son yedek: '+(age===0?'bugün':age+' gün önce')+'.')+(cl?'':' Tarayıcı verisi silinirse kayıtlar da gider; düzenli yedek alın.');
   $('demo').hidden=!S.logs.some(x=>x.demo);
@@ -566,6 +566,10 @@ $('dimp').querySelector('form').onsubmit=async e=>{
 function fromLink(){if(!location.hash.startsWith('#BU1.'))return;const c=location.hash.slice(1);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
   openImp(c);const d=decode(c);$('ierr').textContent=d?'Linkten '+d.logs.length+' kayıt geldi. Eklemek için Ekle’ye basın.':'Link eksik ya da bozuk.'}
 addEventListener('hashchange',fromLink);
+
+/* ---------- İki parmakla büyütme kapalı (iOS görünüm ayarını yok sayabilir) ---------- */
+for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 
 /* ---------- Canlı kalma ---------- */
 addEventListener('storage',e=>{if(e.key===KEY){hist.length=0;load();draw()}}); // başka sekmede değişti
