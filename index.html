@@ -82,6 +82,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 dialog::backdrop{background:#080413cc}
 label{display:block;font-weight:700;margin-top:14px}
 input,textarea{display:block;width:100%;margin-top:4px;min-height:48px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #7a68a6;border-radius:12px;padding:0 12px}
+input[type=datetime-local],input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%;height:50px;line-height:48px;text-align:start}input::-webkit-date-and-time-value{text-align:start;margin:0;line-height:48px}dialog h2:focus{outline:none}
 textarea{padding:10px 12px;font-size:16px;height:90px;resize:vertical}
 .err{color:var(--red);margin-top:8px;min-height:1.45em}
 @media(min-width:560px){.tools{grid-template-columns:repeat(3,auto) 1fr}.tools #forgot{grid-column:auto}}
@@ -447,7 +448,8 @@ $('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.day){sel=+b.dataset.day;$('det').open=true;draw();$('daycard').scrollIntoView({block:'center'})}};
 
 /* ---------- Pencereler ---------- */
-const show=d=>{if(!d.open)d.showModal()};
+// iPhone ilk alana odaklanınca takvimi/klavyeyi kendiliğinden açar: açılışta odak başlığa verilir
+const show=d=>{if(d.open)return;const I=[...d.querySelectorAll('input,textarea')],h=d.querySelector('h2');h.tabIndex=-1;I.forEach(i=>i.disabled=true);d.showModal();h.focus();I.forEach(i=>i.disabled=false)};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 let editing=null;
 function edit(id,v){
